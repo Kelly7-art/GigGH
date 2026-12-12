@@ -39,9 +39,10 @@
 <footer id="ftr"></footer>
 <script src="/site.js"></script>
 <script>
-const POP=[['MTN',1,'Popular'],['MTN',5],['TELECEL',2],['AT',3]];
+const POP=[['MTN',5],['MTN',10],['TELECEL',6],['AT',10]];
 getPrices().then(P=>{
   $('netcards').innerHTML=Object.keys(NETS).map(k=>`<a class="net" style="--c:${NETS[k].c};--k:${NETS[k].ink}" href="/buy?network=${k}"><h3>${NETS[k].n}</h3><p>${NETS[k].tag}</p><span>View bundles →</span></a>`).join('');
   $('featured').innerHTML=POP.filter(([k,g])=>P[k]&&P[k][g]).map(([k,g])=>`<div class="bun" style="--c:${NETS[k].c};--k:${NETS[k].ink}"><em class="xm">🎄 Christmas price</em><span class="tag">${NETS[k].n}</span><b>${g}GB</b><div class="p">${money(P[k][g])}</div><a class="btn" href="/buy?network=${k}&gb=${g}">Choose bundle</a></div>`).join('');
 }).catch(()=>{$('featured').innerHTML='<p>Prices could not load. Refresh the page.</p>'});
 </script></body></html>
+  
