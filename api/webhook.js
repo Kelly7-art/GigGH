@@ -1,7 +1,7 @@
 // api/webhook.js
 // Nardopay calls this when a payment is completed. We check it, then tell your Telegram.
 const crypto = require('crypto');
-const { PRICES } = require('./_config');
+const { PRICES, baseAmount } = require('./_config');
 const NAMES = { MTN: 'MTN', TELECEL: 'Telecel', AT: 'AirtelTigo' };
 
 const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -27,12 +27,13 @@ module.exports = async (req, res) => {
 
   // 3. Check the amount against our own price list
   const m = b.metadata || {};
-  const expected = PRICES[m.network] && PRICES[m.network][m.gb];
+  const listed = PRICES[m.network] && PRICES[m.network][m.gb];
+  const expected = listed ? baseAmount(listed) : null;
   const paid = Number(b.amount);
   let warning = '';
   if (!expected) warning = '⚠️ No order details came with this payment. Check the Nardopay dashboard.';
   else if (b.currency !== 'GHS') warning = `⚠️ Currency is ${esc(b.currency)}, not GHS. Do NOT send this data.`;
-  else if (Math.abs(paid - expected) > 0.01) warning = `⚠️ AMOUNT DOES NOT MATCH. Expected GHS ${expected}. Do NOT send this data.`;
+  else if (paid < expected - 0.01) warning = `⚠️ PAID TOO LITTLE. Expected at least GHS ${expected}. Do NOT send this data.`;
 
   // 4. Send the order to Telegram
   const token = process.env.TG_BOT_TOKEN, chatId = process.env.TG_CHAT_ID;
@@ -48,7 +49,7 @@ module.exports = async (req, res) => {
     `📶 <b>Network:</b> ${esc(NAMES[m.network] || m.network)}`,
     `📊 <b>Data:</b> ${esc(m.gb)}GB`,
     `📞 <b>Send to:</b> <code>${esc(m.phone)}</code>`,
-    `💰 <b>Paid:</b> ${esc(b.currency)} ${esc(b.amount)}`,
+    `💰 <b>Paid:</b> ${esc(b.currency)} ${esc(b.amount)} (site price: GHS ${esc(listed)})`,
     '━━━━━━━━━━━━━━━━━━━━━',
     `👤 <b>Payer:</b> ${esc(b.payer_name)}`,
     `🧾 <b>Order ID:</b> <code>${esc(m.order_id)}</code>`,
@@ -72,3 +73,4 @@ module.exports = async (req, res) => {
     return res.status(500).json({ message: 'Webhook failed.' });
   }
 };
+    
