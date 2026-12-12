@@ -38,8 +38,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('phone').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');e.target.value.length==10?check():hint('')});
 $('pay').onclick=async()=>{if(!check())return;const b=$('pay');b.disabled=true;b.textContent='Opening payment...';
   try{const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({network:net,gb:Number(gb),phone:$('phone').value})});
-    const d=await r.json();if(!d.url)throw 0;location.href=d.url}
-  catch(_){hint('Payment could not start. Please try again.',true);b.disabled=false;b.textContent='Pay now'}};
+    let d={};try{d=await r.json()}catch(_){}
+    if(!d.url){hint((d.message||'Server error')+' (code '+r.status+')',true);b.disabled=false;b.textContent='Pay now';return}
+    location.href=d.url}
+  catch(_){hint('No connection. Check your internet and try again.',true);b.disabled=false;b.textContent='Pay now'}};
 if(q.get('paid'))$('note').classList.add('show');
 getPrices().then(p=>{P=p;render()}).catch(()=>hint('Prices could not load. Refresh the page.',true));
 </script></body></html>
