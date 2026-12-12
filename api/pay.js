@@ -6,8 +6,11 @@ module.exports = async (req, res) => {
   if (req.method === 'GET') return res.status(200).json(PRICES);
   if (req.method !== 'POST') return res.status(405).json({ message: 'Method not allowed.' });
 
-  const need = ['NARDO_API_URL', 'NARDO_SECRET', 'NARDO_WEBHOOK_SECRET', 'SITE_URL'];
+  // The Nardopay key can be saved in Vercel under NARDO_SECRET or NARDOPAY_KEY (same name as SocioBoost)
+  const KEY = (process.env.NARDO_SECRET || process.env.NARDOPAY_KEY || '').trim();
+  const need = ['NARDO_API_URL', 'NARDO_WEBHOOK_SECRET', 'SITE_URL'];
   const missing = need.filter((k) => !String(process.env[k] || '').trim());
+  if (!KEY) missing.push('NARDOPAY_KEY');
   if (missing.length) {
     console.error('Missing variables:', missing.join(', '));
     return res.status(500).json({ message: 'Missing in Vercel: ' + missing.join(', ') });
@@ -30,7 +33,7 @@ module.exports = async (req, res) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + process.env.NARDO_SECRET
+        Authorization: 'Bearer ' + KEY
       },
       body: JSON.stringify({
         link_type: 'payment',
