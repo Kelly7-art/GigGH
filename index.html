@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GigGH – Buy MTN, Telecel and AirtelTigo data in Ghana</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Buy MTN, Telecel and AirtelTigo data bundles in Ghana. No sign up. Pay with mobile money.">
+<meta name="theme-color" content="#0b1530"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23e11d2e'/><text x='50' y='70' font-size='62' font-family='Arial' font-weight='900' text-anchor='middle' fill='white'>G</text></svg>"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"></head><body>
+<div id="promo"></div><header id="hdr"></header>
+<div class="hero"><div class="snow" id="snow" aria-hidden="true"></div><div class="wrap"><div>
+  <h1>Merry Christmas!<span>Cheap data for the feast.</span></h1>
+  <p>MTN, Telecel and AirtelTigo bundles at special Christmas prices. Offer ends 7 January 2027.</p>
+  <div class="cd" id="cdbox" aria-live="off"></div>
+  <div class="cta"><a class="btn" href="#bundles">Grab the offer</a><a class="btn out" href="#how">How it works</a></div></div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 220 300"><rect x="55" y="10" width="120" height="270" rx="24" fill="#0a0f22" stroke="#e11d2e" stroke-width="4" transform="rotate(8 115 145)"/>
+    <g transform="rotate(8 115 145)"><rect x="66" y="26" width="98" height="238" rx="14" fill="#16224a"/><rect x="88" y="150" width="14" height="30" rx="3" fill="#fff"/><rect x="109" y="132" width="14" height="48" rx="3" fill="#fff"/><rect x="130" y="112" width="14" height="68" rx="3" fill="#fff"/></g>
+    <path d="M10 250Q110 190 215 230" fill="none" stroke="#fcc419" stroke-width="3" opacity=".8"/></svg>
+    <span class="chip" style="left:0;top:50px;background:#fcc419;color:#0b1530">1GB</span>
+    <span class="chip" style="right:6px;top:70px;background:#e11d2e">5GB</span>
+    <span class="chip" style="right:0;bottom:40px;background:#1f5fe0">10GB</span></div>
+</div></div>
+
+<main>
+<section id="networks"><div class="wrap"><h2>Choose your network</h2><div class="nets3" id="netcards"></div></div></section>
+<section id="bundles"><div class="wrap"><h2>Christmas data bundles</h2><div class="pop" id="featured"></div></div></section>
+<section><div class="wrap"><div class="band"><span>🎁 Cheap Christmas data ends 7 January. Buy yours now!</span><a class="btn white" href="/buy">Buy data</a></div></div></section>
+<section id="why"><div class="wrap"><h2>Why GigGH?</h2><div class="why">
+<div><b>Quick delivery</b><span>Orders are sent as soon as you pay.</span></div>
+<div><b>Secure checkout</b><span>You pay on a safe payment page.</span></div>
+<div><b>Fair prices</b><span>Good value on every network.</span></div></div></div></section>
+<section id="how"><div class="wrap"><h2>How it works</h2><div class="steps">
+<div><i>1</i><b>Choose a network</b></div><div><i>2</i><b>Pick your bundle</b></div><div><i>3</i><b>Enter your number</b></div><div><i>4</i><b>Pay securely</b></div></div></div></section>
+<section id="faq"><div class="wrap"><h2>Frequently asked questions</h2><div class="faq">
+<details><summary>Which networks can I buy for?</summary><p>MTN, Telecel and AirtelTigo.</p></details>
+<details><summary>How do I receive my bundle?</summary><p>After you pay, we send the data to the number you typed. Most orders are done in a few minutes. At busy times it can take longer.</p></details>
+<details><summary>Which payment methods can I use?</summary><p>You pay with mobile money on a secure payment page.</p></details>
+<details><summary>What if I need help with an order?</summary><p>Message us on WhatsApp with your phone number and the time you paid. If you typed a wrong number, tell us fast. Data sent to a wrong number cannot always be taken back.</p></details>
+</div></div></section>
+</main>
+<footer id="ftr"></footer>
+<script src="/site.js"></script>
+<script>
+const POP=[['MTN',1,'Popular'],['MTN',5],['TELECEL',2],['AT',3]];
+getPrices().then(P=>{
+  $('netcards').innerHTML=Object.keys(NETS).map(k=>`<a class="net" style="--c:${NETS[k].c};--k:${NETS[k].ink}" href="/buy?network=${k}"><h3>${NETS[k].n}</h3><p>${NETS[k].tag}</p><span>View bundles →</span></a>`).join('');
+  $('featured').innerHTML=POP.filter(([k,g])=>P[k]&&P[k][g]).map(([k,g])=>`<div class="bun" style="--c:${NETS[k].c};--k:${NETS[k].ink}"><em class="xm">🎄 Christmas price</em><span class="tag">${NETS[k].n}</span><b>${g}GB</b><div class="p">${money(P[k][g])}</div><a class="btn" href="/buy?network=${k}&gb=${g}">Choose bundle</a></div>`).join('');
+}).catch(()=>{$('featured').innerHTML='<p>Prices could not load. Refresh the page.</p>'});
+</script></body></html>
