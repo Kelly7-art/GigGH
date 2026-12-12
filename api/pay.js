@@ -1,0 +1,53 @@
+// api/pay.js  (runs on Vercel server; the browser never sees your keys)
+const { PRICES } = require('./_config');
+
+module.exports = async (req, res) => {
+  // The website asks for the price list here
+  if (req.method === 'GET') return res.status(200).json(PRICES);
+  if (req.method !== 'POST') return res.status(405).json({ message: 'Method not allowed.' });
+
+  if (!process.env.NARDO_API_URL || !process.env.NARDO_SECRET || !process.env.NARDO_WEBHOOK_SECRET || !process.env.SITE_URL) {
+    console.error('Missing Nardopay or SITE_URL variables in Vercel.');
+    return res.status(500).json({ message: 'The shop is not ready yet.' });
+  }
+
+  // 1. Check what the customer sent
+  const { network, gb, phone } = req.body || {};
+  const price = PRICES[network] && PRICES[network][gb];
+  if (!price || !/^0\d{9}$/.test(String(phone || ''))) {
+    return res.status(400).json({ message: 'This order is not valid.' });
+  }
+
+  // 2. Our own order number
+  const orderId = 'GG-' + Date.now().toString(36).toUpperCase() +
+    Math.random().toString(36).slice(2, 6).toUpperCase();
+
+  // 3. Ask Nardopay for a payment link
+  try {
+    const response = await fetch(process.env.NARDO_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + process.env.NARDO_SECRET
+      },
+      body: JSON.stringify({
+        link_type: 'payment',
+        product_name: `GigGH - ${gb}GB ${network} data`,
+        amount: price,
+        amount_mode: 'fixed',
+        metadata: { order_id: orderId, network: network, gb: Number(gb), phone: String(phone) },
+        webhook_url: process.env.SITE_URL + '/api/webhook?key=' + encodeURIComponent(process.env.NARDO_WEBHOOK_SECRET),
+        redirect_url: process.env.SITE_URL + '/buy?paid=1'
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.url) {
+      console.error('Nardopay error:', response.status, data);
+      return res.status(502).json({ message: 'We could not start your payment.' });
+    }
+    return res.status(200).json({ url: data.url, orderId: orderId });
+  } catch (err) {
+    console.error('pay failed:', err);
+    return res.status(502).json({ message: 'We could not start your payment.' });
+  }
+};
