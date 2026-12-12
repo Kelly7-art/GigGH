@@ -6,9 +6,11 @@ module.exports = async (req, res) => {
   if (req.method === 'GET') return res.status(200).json(PRICES);
   if (req.method !== 'POST') return res.status(405).json({ message: 'Method not allowed.' });
 
-  if (!process.env.NARDO_API_URL || !process.env.NARDO_SECRET || !process.env.NARDO_WEBHOOK_SECRET || !process.env.SITE_URL) {
-    console.error('Missing Nardopay or SITE_URL variables in Vercel.');
-    return res.status(500).json({ message: 'The shop is not ready yet.' });
+  const need = ['NARDO_API_URL', 'NARDO_SECRET', 'NARDO_WEBHOOK_SECRET', 'SITE_URL'];
+  const missing = need.filter((k) => !String(process.env[k] || '').trim());
+  if (missing.length) {
+    console.error('Missing variables:', missing.join(', '));
+    return res.status(500).json({ message: 'Missing in Vercel: ' + missing.join(', ') });
   }
 
   // 1. Check what the customer sent
