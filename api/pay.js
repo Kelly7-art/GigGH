@@ -1,5 +1,5 @@
 // api/pay.js  (runs on Vercel server; the browser never sees your keys)
-const { PRICES } = require('./_config');
+const { PRICES, baseAmount } = require('./_config');
 
 module.exports = async (req, res) => {
   // The website asks for the price list here
@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         link_type: 'payment',
         product_name: `GigGH - ${gb}GB ${network} data`,
-        amount: price,
+        amount: baseAmount(price), // the customer's total after Nardopay fees = the price shown on the site
         amount_mode: 'fixed',
         metadata: { order_id: orderId, network: network, gb: Number(gb), phone: String(phone) },
         webhook_url: process.env.SITE_URL + '/api/webhook?key=' + encodeURIComponent(process.env.NARDO_WEBHOOK_SECRET),
@@ -56,4 +56,3 @@ module.exports = async (req, res) => {
     return res.status(502).json({ message: 'We could not start your payment.' });
   }
 };
-    
