@@ -1,11 +1,9 @@
-// PRICES in GHS: { size in GB: price }. EDIT to your own selling prices.
-// These numbers are only examples. Only this file decides the price.
-const mk = (rate, sizes) => Object.fromEntries(sizes.map(s => [s, Math.round(s * rate * 100) / 100]));
+// PRICES in GHS: { size in GB: price the customer sees and pays }.
 module.exports = {
   PRICES: {
-    MTN:     mk(4.8, [1, 2, 3, 4, 5, 6, 8, 10, 15, 20]),
-    TELECEL: mk(5.2, [1, 2, 3, 5, 7, 10, 15, 20]),
-    AT:      mk(4.0, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25])
+    MTN:     { 5: 20, 8: 30, 10: 40, 15: 55, 20: 70, 30: 90, 40: 105 },
+    TELECEL: { 6: 20, 10: 35, 12: 40, 15: 55, 20: 70, 30: 90, 40: 105 },
+    AT:      { 6: 20, 8: 30, 10: 40, 15: 55, 20: 70, 30: 90, 40: 105 }
   }
 };
 
